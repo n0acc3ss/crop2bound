@@ -1,4 +1,8 @@
-# Crop2Bounds
+<div align="center">
+  <a href="https://n0acc3ss.github.io/crop2bound/">
+    <img src="banner_crop2bound.svg" width="720" alt="crop2bound — autocrop images to content bounds" />
+  </a>
+</div>
 
 > Autocrop images to content bounds · Runs entirely in your browser · Android app available
 
