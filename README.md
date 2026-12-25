@@ -1,10 +1,41 @@
-# Crop2Bounds — Android APK Build Guide
+# Crop2Bounds
 
-> Autocrop images to content bounds · No background removal · Share-to-app support
+> Autocrop images to content bounds · Runs entirely in your browser · Android app available
 
 ---
 
-## What you get
+## 🌐 Use the web app — no install needed!
+
+**Open it here → [n0acc3ss.github.io/crop2bound](https://n0acc3ss.github.io/crop2bound/)**
+
+Crop2Bounds is a one-trick pony that does its trick *very* well: it finds where your image's actual content ends and snips away the empty space around it. Perfect for screenshots with too much blank page, product photos floating in white, sprites padded with transparent pixels, or any picture drowning in emptiness. 🎏
+
+Everything happens **inside your browser** — your images never leave your device, and it works fully offline once loaded. No sign-up, no upload, no nonsense.
+
+### ✂️ What you can do with it
+
+- **Batch it!** Toss in as many images as you like — pick, drag-and-drop, or share them straight from your gallery. PNG · WebP · JPG · GIF · BMP · TIFF · AVIF all welcome. 📚
+- **Crop to transparency** — trims away transparent edges automatically.
+- **Crop to color** — got a white (or any color) background instead of transparency? Pick the color, set a tolerance, and it trims that too. 🎨
+- **Padding slider** — keep a little breathing room around your subject, 0–200 px. Exactly how much is up to you.
+- **Choose your output** — PNG, WebP, JPG, or just match the input format.
+- **🪄 Bonus trick: AI background removal** — optionally load a small on-device AI model (~40 MB, one-time download) and erase backgrounds entirely. Still 100% local, still free.
+- **Take your results anywhere** — save each image individually, grab everything as a handy ZIP, copy to clipboard, or share via your device's share sheet. Plus per-image re-trim and Remove-BG touch-ups.
+
+### 🕹️ How it works (30-second version)
+
+1. **Add** your images — nothing is processed yet, take your time.
+2. **Configure** — crop mode, padding, format… your images patiently wait as thumbnails.
+3. **Press Process** ✨ — change a setting later? Just press again, no re-upload needed.
+4. **Save / Share / ZIP** — done!
+
+> 💡 Prefer a native Android experience? The same app ships as an APK — it even shows up in Android's share sheet when you share an image from your gallery. Build instructions are below.
+
+---
+
+## 🛠️ Building the Android APK (for developers)
+
+### What you get
 
 | Feature | Status |
 |---|:---:|
@@ -19,7 +50,7 @@
 
 ---
 
-## Prerequisites
+### Prerequisites
 
 Install these **once** on your machine:
 
@@ -34,7 +65,7 @@ Install these **once** on your machine:
 
 ---
 
-## Build steps
+### Build steps
 
 ### Step 1 — Install dependencies
 
@@ -100,7 +131,7 @@ android/app/build/outputs/apk/debug/app-debug.apk
 
 ---
 
-## Install on your Android device
+### Install on your Android device
 
 ### Option A — ADB (USB)
 
@@ -117,7 +148,7 @@ adb install android/app/build/outputs/apk/debug/app-debug.apk
 
 ---
 
-## Workflow
+### Workflow
 
 Nothing is processed until you say so — settings never re-render uploaded images behind your back.
 
@@ -130,7 +161,7 @@ The AI model is a one-time download (~40 MB, browser-cached) from step 2. Load i
 
 ---
 
-## How sharing works
+### How sharing works
 
 ```
 User opens Gallery → selects image → taps Share
@@ -148,7 +179,7 @@ User opens Gallery → selects image → taps Share
 
 ---
 
-## Build a release APK (for distribution)
+### Build a release APK (for distribution)
 
 To build a signed release APK:
 
@@ -185,7 +216,7 @@ To build a signed release APK:
 
 ---
 
-## Project structure
+### Project structure
 
 ```
 crop2bounds-android/
@@ -206,7 +237,7 @@ crop2bounds-android/
 
 ---
 
-## Troubleshooting
+### Troubleshooting
 
 | Problem | Fix |
 |---|---|
