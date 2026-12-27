@@ -37,6 +37,25 @@ Everything happens **inside your browser** — your images never leave your devi
 
 ---
 
+## 💻 Use it from the command line
+
+The same trimming power lives in **`crop2bound.py`** — a tiny, zero-setup script (needs only [Pillow](https://pillow.readthedocs.io)) that batch-crops all PNG/WebP images in a folder to their transparency bounds. Works on **Windows, macOS, Linux, and Android (Termux)** from one single file.
+
+```bash
+pip install Pillow        # the only dependency
+
+python crop2bound.py                    # interactive: pick folders with your keyboard
+python crop2bound.py INPUT_DIR          # crop all PNG/WebP images in place
+python crop2bound.py INPUT_DIR -o OUT   # save cropped copies to another folder
+python crop2bound.py INPUT_DIR -p 8     # keep an 8px breathing margin around the content
+```
+
+- **Pick a folder the comfy way** — no flags needed: you get an arrow-key folder browser in Linux/macOS/Termux terminals, and a simple typed-path prompt on Windows. 🧭
+- **Batch by default** — every PNG and WebP in the folder gets trimmed in one go; fully transparent images are skipped and reported.
+- **Formats are respected** — PNG stays PNG, WebP stays WebP; originals are never touched when you use `-o`.
+
+---
+
 ## 🛠️ Building the Android APK (for developers)
 
 ### What you get
