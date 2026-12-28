@@ -3,74 +3,81 @@
     <img src="banner_crop2bound.svg" width="720" alt="crop2bound — autocrop images to content bounds" />
   </a>
 </div>
+<br>
 
-> Autocrop images to content bounds · Runs entirely in your browser · Android app available
-
----
-
-## 🌐 Use the web app — no install needed!
-
-**Open it here → [n0acc3ss.github.io/crop2bound](https://n0acc3ss.github.io/crop2bound/)**
-
-Crop2Bounds is a one-trick pony that does its trick *very* well: it finds where your image's actual content ends and snips away the empty space around it. Perfect for screenshots with too much blank page, product photos floating in white, sprites padded with transparent pixels, or any picture drowning in emptiness. 🎏
-
-Everything happens **inside your browser** — your images never leave your device, and it works fully offline once loaded. No sign-up, no upload, no nonsense.
-
-### ✂️ What you can do with it
-
-- **Batch it!** Toss in as many images as you like — pick, drag-and-drop, or share them straight from your gallery. PNG · WebP · JPG · GIF · BMP · TIFF · AVIF all welcome. 📚
-- **Crop to transparency** — trims away transparent edges automatically.
-- **Crop to color** — got a white (or any color) background instead of transparency? Pick the color, set a tolerance, and it trims that too. 🎨
-- **Padding slider** — keep a little breathing room around your subject, 0–200 px. Exactly how much is up to you.
-- **Choose your output** — PNG, WebP, JPG, or just match the input format.
-- **🪄 Bonus trick: AI background removal** — optionally load a small on-device AI model (~40 MB, one-time download) and erase backgrounds entirely. Still 100% local, still free.
-- **Take your results anywhere** — save each image individually, grab everything as a handy ZIP, copy to clipboard, or share via your device's share sheet. Plus per-image re-trim and Remove-BG touch-ups.
-
-### 🕹️ How it works (30-second version)
-
-1. **Add** your images — nothing is processed yet, take your time.
-2. **Configure** — crop mode, padding, format… your images patiently wait as thumbnails.
-3. **Press Process** ✨ — change a setting later? Just press again, no re-upload needed.
-4. **Save / Share / ZIP** — done!
-
-> 💡 Prefer a native Android experience? The same app ships as an APK — it even shows up in Android's share sheet when you share an image from your gallery. Build instructions are below.
+> <ul><li>Autocrops images to content bounds</li><li>Runs offline in your browser</li><li>Single-file Python CLI</li><li>Builds to an Android APK</li></ul>
 
 ---
 
-## 💻 Use it from the command line
+## Web app
 
-The same trimming power lives in **`crop2bound.py`** — a tiny, zero-setup script (needs only [Pillow](https://pillow.readthedocs.io)) that batch-crops all PNG/WebP images in a folder to their transparency bounds. Works on **Windows, macOS, Linux, and Android (Termux)** from one single file.
+[![crop2bound](https://img.shields.io/badge/-n0acc3ss.github.io%2Fcrop2bound-ffb2d0?style=badge&logo=github&labelColor=363636)](https://n0acc3ss.github.io/crop2bound/)
 
-```bash
-pip install Pillow        # the only dependency
+**Crop2Bounds** excels at its task: trimming non-content from images. Ideal for screenshots with excess empty space, product photos floating on white, transparent sprites, or any image overwhelmed by emptiness.
 
-python crop2bound.py                    # interactive: pick folders with your keyboard
-python crop2bound.py INPUT_DIR          # crop all PNG/WebP images in place
-python crop2bound.py INPUT_DIR -o OUT   # save cropped copies to another folder
-python crop2bound.py INPUT_DIR -p 8     # keep an 8px breathing margin around the content
-python crop2bound.py INPUT_DIR -r       # ...also trim images inside subfolders
+> [!IMPORTANT]
+> Everything runs in your browser — images never leave your device, and it works <abbr title="once loaded">**offline**</abbr>. No sign-up, no upload, no BS!
+
+### Features
+
+- **Batch processing**<br>
+  — add any number of images by picking, drag-and-drop, or sharing from your gallery. PNG, WebP, JPG, GIF, BMP, TIFF, and AVIF supported.
+- **Crop to transparency**<br>
+  — trims transparent edges automatically.
+- **Crop to color**<br>
+  — pick a background color (white or any), set the tolerance, and it trims that too.
+- **Padding slider**<br>
+  — add 0–200 px of breathing room around your subject.
+- **Output options:**<br>
+  — `PNG`, `WebP`, `JPG`, or match the input format.
+- **AI background removal**<br>
+  — optionally load a small on-device model (~40 MB, <abbr title="browser-cache">one-time download</abbr>) to erase backgrounds entirely. Still local, still free.
+- **Export anywhere**<br>
+  — save individually, grab all as a ZIP, copy to clipboard, or share. Re-trim and Remove-BG are available per image.
+
+### How it works
+
+```mermaid
+flowchart LR
+  id1("<b>Add</b> images") -->|configure| id2("crop mode<br>padding<br>output format")
+  id2 -.->|"tweak?"| id3(["Press <b>Process</b> again.<br><strong>No re-upload needed</strong>"])
+  id2 ==> review("Save\nCopy\nShare\nZIP")
+  id3 -.-> review
+  linkStyle 1 stroke-dasharray: 8 6, animation: dash 1.6s linear infinite
+  style id3 stroke-dasharray: 6 4;
 ```
 
-- **Pick a folder the comfy way** — no flags needed: you get an arrow-key folder browser in Linux/macOS/Termux terminals, tab-completion on Windows when the optional [questionary](https://pypi.org/project/questionary/) package is installed, and a simple typed-path prompt otherwise. 🧭
-- **Batch by default** — every PNG and WebP in the folder gets trimmed in one go; fully transparent images are skipped and reported.
-- **Formats are respected** — PNG stays PNG, WebP stays WebP; originals are never touched when you use `-o`. Subfolder layouts are mirrored in the output when you use `-r`.
+> [!tip]
+> Also available as an Android APK that appears in Android's share sheet. <i>Build instructions below</i>.
+
+---
+
+## Command line
+
+`crop2bound.py`: a single-file script (with only one dependency: [Pillow](https://pillow.readthedocs.io)) that excels batch-crops PNG/WebP images in a folder to their transparency bounds. Works on Windows, Linux, Termux (all tested), and it should work on MacOS just fine.
+
+```bash
+pip install Pillow
+
+python crop2bound.py                  # interactive
+python crop2bound.py INPUT_DIR        # crop in place
+python crop2bound.py INPUT_DIR -o OUT # save to another folder
+python crop2bound.py INPUT_DIR -p 8   # keep 8px margin
+python crop2bound.py INPUT_DIR -r     # include subfolders
+```
+
+- [x] **tab-completion**: built-in on Linux/macOS terminals (on Windows will need [questionary](https://pypi.org/project/questionary/)). Anyway, simple typed-path prompt otherwise.
+- [x] **Batch by default**: every PNG and WebP in the folder gets trimmed in one go; fully transparent images are skipped and reported.
+- [x] **Formats are respected**: PNG stays PNG, WebP stays WebP; originals are never touched.
+- [x] **Keep recursive layouts**: sub-folders are mirrored.
 
 ---
 
 ## 🛠️ Building the Android APK (for developers)
 
-### What you get
-
-| Feature | Status |
-|---|:---:|
-| **Crop to transparency bounds** | ✅ |
-| **Crop to color bounds** _(color trim)_ | ✅ |
-| **Padding control** | ✅ |
-| **Output format select**<br>_(PNG / WebP / JPG / match input)_ | ✅ |
-| **Share image TO app**<br>_(from Gallery, Files, etc.)_ | ✅ |
-| **Share result OUT**<br>_(Android native share sheet)_ | ✅ |
-| **Download options:**<ul><li>per image</li><li>ZIP all processed images</li></ul> | ✅ |
-| AI background removal<br>_(optional, on-device)_ | ✅ |
+> [!NOTE]
+> **Benefits for building the app:**
+> - Share image TO app** <i>(FROM other app, e.g. Photos, Files)<i>. And share the result OUT using Android native share sheet)
 
 ---
 
