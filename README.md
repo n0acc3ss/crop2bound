@@ -48,11 +48,12 @@ python crop2bound.py                    # interactive: pick folders with your ke
 python crop2bound.py INPUT_DIR          # crop all PNG/WebP images in place
 python crop2bound.py INPUT_DIR -o OUT   # save cropped copies to another folder
 python crop2bound.py INPUT_DIR -p 8     # keep an 8px breathing margin around the content
+python crop2bound.py INPUT_DIR -r       # ...also trim images inside subfolders
 ```
 
-- **Pick a folder the comfy way** — no flags needed: you get an arrow-key folder browser in Linux/macOS/Termux terminals, and a simple typed-path prompt on Windows. 🧭
+- **Pick a folder the comfy way** — no flags needed: you get an arrow-key folder browser in Linux/macOS/Termux terminals, tab-completion on Windows when the optional [questionary](https://pypi.org/project/questionary/) package is installed, and a simple typed-path prompt otherwise. 🧭
 - **Batch by default** — every PNG and WebP in the folder gets trimmed in one go; fully transparent images are skipped and reported.
-- **Formats are respected** — PNG stays PNG, WebP stays WebP; originals are never touched when you use `-o`.
+- **Formats are respected** — PNG stays PNG, WebP stays WebP; originals are never touched when you use `-o`. Subfolder layouts are mirrored in the output when you use `-r`.
 
 ---
 

@@ -11,6 +11,10 @@ Usage:
   python crop2bound.py INPUT_DIR            # crop in place
   python crop2bound.py INPUT_DIR -o OUT    # crop into another folder
   python crop2bound.py INPUT_DIR -p 8      # keep 8px padding around content
+  python crop2bound.py INPUT_DIR -r        # ...also images inside subfolders
+
+Interactive picker: arrow-key browser on POSIX terminals (Termux/Linux/macOS),
+tab-completion when `questionary` is installed, typed path otherwise.
 """
 
 import argparse
@@ -18,9 +22,13 @@ import os
 import sys
 from pathlib import Path
 
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    print("Error: Pillow is required. Install it with: pip install Pillow")
+    sys.exit(1)
 
-EXTENSIONS = ("*.png", "*.webp", "*.PNG", "*.WEBP")
+SUPPORTED_EXT = {".png", ".webp"}
 
 
 # ─────────────────────────────────────────── input helpers
@@ -36,6 +44,16 @@ def ask_directory_text(prompt: str, default: Path | None = None) -> Path:
         if path.is_dir():
             return path
         print(f"  [X] '{path}' is not a valid folder. Try again.\n")
+
+
+def ask_directory_questionary(prompt: str, default: Path | None = None) -> Path:
+    """Tab-completing path prompt when the `questionary` package is installed."""
+    import questionary
+    p = questionary.path(prompt, only_directories=True).ask()
+    if not p:
+        print("Selection cancelled.")
+        sys.exit(0)
+    return Path(p).expanduser().resolve()
 
 
 def ask_directory_tui(start: Path) -> Path:
@@ -57,8 +75,8 @@ def ask_directory_tui(start: Path) -> Path:
 
     current = start.resolve()
     while True:
-        # clear the screen; no user input reaches this call, so it is not an injection sink
-        os.system("clear" if os.name == "posix" else "cls")
+        # clear the screen with an ANSI escape (no shell call needed)
+        sys.stdout.write("\033[2J\033[H")
         print("=== TERMINAL FOLDER PICKER ===")
         print(f"Current path: {current}\n")
         print("Controls: [↑/↓] Move | [Enter] Open/Select | [Backspace] Parent dir\n")
@@ -114,26 +132,24 @@ def ask_directory(prompt: str, default: Path | None = None) -> Path:
     if os.name == "posix" and sys.stdin.isatty():
         print(f"\n{prompt} — arrow-key picker:")
         return ask_directory_tui(default or Path(".").resolve())
-    return ask_directory_text(prompt, default)
+    try:  # nicer tab-completion if available (e.g. plain Windows terminal)
+        return ask_directory_questionary(prompt, default)
+    except ImportError:
+        return ask_directory_text(prompt, default)
 
 
 # ─────────────────────────────────────────── core
 
-def find_images(folder: Path) -> list[Path]:
-    files: list[Path] = []
-    for ext in EXTENSIONS:
-        files.extend(folder.glob(ext))
-    # glob is case-insensitive on some filesystems; dedupe by resolved path
-    seen, unique = set(), []
-    for f in files:
-        r = f.resolve()
-        if r not in seen:
-            seen.add(r)
-            unique.append(f)
-    return unique
+def find_images(folder: Path, recursive: bool = False) -> list[Path]:
+    """All PNG/WebP images in the folder (and subfolders if recursive)."""
+    it = folder.rglob("*") if recursive else folder.glob("*")
+    return sorted(
+        p for p in it
+        if p.is_file() and p.suffix.lower() in SUPPORTED_EXT
+    )
 
 
-def crop_one(path: Path, out_dir: Path, padding: int) -> str:
+def crop_one(path: Path, in_dir: Path, out_dir: Path, padding: int) -> str:
     """Crop one image; returns 'ok', 'skipped', or raises."""
     with Image.open(path) as img:
         alpha = img.convert("RGBA").split()[-1]
@@ -149,7 +165,9 @@ def crop_one(path: Path, out_dir: Path, padding: int) -> str:
             )
         cropped = img.crop(bbox)
         fmt = img.format if img.format in ("PNG", "WEBP") else "PNG"
-        cropped.save(out_dir / path.name, fmt)
+        out = out_dir / path.relative_to(in_dir)  # mirror subfolder layout
+        out.parent.mkdir(parents=True, exist_ok=True)
+        cropped.save(out, fmt)
         return "ok"
 
 
@@ -161,6 +179,7 @@ def main() -> int:
     parser.add_argument("input_dir", nargs="?", help="folder with images (interactive picker if omitted)")
     parser.add_argument("-o", "--output-dir", help="save cropped copies here instead of in place")
     parser.add_argument("-p", "--padding", type=int, default=0, help="padding to keep around content, in pixels (default 0)")
+    parser.add_argument("-r", "--recursive", action="store_true", help="also process images inside subfolders")
     args = parser.parse_args()
 
     print("=== crop2bound — batch cropper (PNG & WebP) ===\n")
@@ -181,9 +200,14 @@ def main() -> int:
             out_dir = ask_directory("Choose the OUTPUT folder", default=in_dir)
             out_dir.mkdir(parents=True, exist_ok=True)
 
-    images = find_images(in_dir)
+    recursive = args.recursive
+    if not args.input_dir and input("Include subfolders too? (y/n): ").strip().lower() == "y":
+        recursive = True
+
+    images = find_images(in_dir, recursive)
     if not images:
-        print(f"\nNo PNG or WebP files found in '{in_dir}'.")
+        print(f"\nNo PNG or WebP files found in '{in_dir}'"
+              + (" (recursively)" if recursive else "") + ".")
         return 1
 
     if out_dir != in_dir:
@@ -194,17 +218,18 @@ def main() -> int:
 
     ok = skipped = failed = 0
     for f in images:
+        rel = f.relative_to(in_dir)
         try:
-            result = crop_one(f, out_dir, args.padding)
+            result = crop_one(f, in_dir, out_dir, args.padding)
         except Exception as e:  # noqa: BLE001 — report and continue
-            print(f" [X] Error on {f.name}: {e}")
+            print(f" [X] Error on {rel}: {e}")
             failed += 1
             continue
         if result == "ok":
-            print(f" [✔] Cropped: {f.name}")
+            print(f" [✔] Cropped: {rel}")
             ok += 1
         else:
-            print(f" [!] Skipped (fully transparent): {f.name}")
+            print(f" [!] Skipped (fully transparent): {rel}")
             skipped += 1
 
     print("-" * 40)
